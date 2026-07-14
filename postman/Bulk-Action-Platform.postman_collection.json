@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "Bulk Action Platform",
+    "description": "API collection for the CRM Bulk Action Platform (Shipmnts assignment).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accountId", "value": "acc_demo" },
+    { "key": "actionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+      }
+    },
+    {
+      "name": "Bulk Actions",
+      "item": [
+        {
+          "name": "Create Bulk Action - by filter (status: lead -> customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data._id) { pm.collectionVariables.set('actionId', body.data._id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/bulk-actions", "host": ["{{baseUrl}}"], "path": ["api", "bulk-actions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"entityType\": \"Contact\",\n  \"actionType\": \"update\",\n  \"filter\": { \"status\": \"lead\" },\n  \"updateFields\": { \"status\": \"customer\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Bulk Action - by explicit ids",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/bulk-actions", "host": ["{{baseUrl}}"], "path": ["api", "bulk-actions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"entityType\": \"Contact\",\n  \"actionType\": \"update\",\n  \"ids\": [\"REPLACE_WITH_CONTACT_ID_1\", \"REPLACE_WITH_CONTACT_ID_2\"],\n  \"updateFields\": { \"status\": \"inactive\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Bulk Action - scheduled for the future",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/bulk-actions", "host": ["{{baseUrl}}"], "path": ["api", "bulk-actions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\",\n  \"entityType\": \"Contact\",\n  \"actionType\": \"update\",\n  \"filter\": { \"status\": \"customer\" },\n  \"updateFields\": { \"status\": \"lead\" },\n  \"scheduledAt\": \"2026-11-22T23:15:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Bulk Actions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/bulk-actions?accountId={{accountId}}&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bulk-actions"],
+              "query": [
+                { "key": "accountId", "value": "{{accountId}}" },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bulk Action by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/bulk-actions/{{actionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bulk-actions", "{{actionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Bulk Action Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/bulk-actions/{{actionId}}/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bulk-actions", "{{actionId}}", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get Bulk Action Logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/bulk-actions/{{actionId}}/logs?page=1&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bulk-actions", "{{actionId}}", "logs"],
+              "query": [
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bulk Action Logs - skipped only",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/bulk-actions/{{actionId}}/logs?status=skipped",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bulk-actions", "{{actionId}}", "logs"],
+              "query": [{ "key": "status", "value": "skipped" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "item": [
+        {
+          "name": "List Contacts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts?accountId={{accountId}}&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts"],
+              "query": [
+                { "key": "accountId", "value": "{{accountId}}" },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

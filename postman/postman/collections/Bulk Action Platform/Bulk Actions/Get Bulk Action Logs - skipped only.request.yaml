@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bulk-actions/{{actionId}}/logs?status=skipped"
+method: GET
+queryParams:
+  status: skipped
+order: 8000

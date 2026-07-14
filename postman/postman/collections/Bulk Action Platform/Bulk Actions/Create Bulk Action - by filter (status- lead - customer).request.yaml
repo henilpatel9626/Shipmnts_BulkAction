@@ -1,0 +1,23 @@
+$kind: http-request
+name: "Create Bulk Action - by filter (status: lead -> customer)"
+url: "{{baseUrl}}/api/bulk-actions"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "accountId": "{{accountId}}",
+      "entityType": "Contact",
+      "actionType": "update",
+      "filter": { "status": "lead" },
+      "updateFields": { "status": "customer" }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const body = pm.response.json();
+      if (body.data && body.data._id) { pm.collectionVariables.set('actionId', body.data._id); }
+    language: text/javascript
+order: 1000

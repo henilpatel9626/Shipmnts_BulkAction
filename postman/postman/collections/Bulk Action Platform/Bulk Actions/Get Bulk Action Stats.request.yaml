@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bulk-actions/{{actionId}}/stats"
+method: GET
+order: 6000

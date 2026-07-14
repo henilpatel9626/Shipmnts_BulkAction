@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shipmnts — Bulk Action Platform</title>
+<link rel="icon" type="image/png" href="assets/shipmnts-logo.png" />
+<style>
+  :root {
+    --page-plane:     #f5f5fb;
+    --surface-1:      #ffffff;
+    --surface-2:      #ffffff;
+    --text-primary:   #111827;
+    --text-secondary: #4b5563;
+    --text-muted:     #9ca3af;
+    --gridline:       #e5e7eb;
+    --baseline:       #d1d5db;
+    --border:         rgba(79,70,229,0.10);
+    --shadow: 0 1px 2px rgba(79,70,229,0.05), 0 6px 20px rgba(79,70,229,0.08);
+    --shadow-lift: 0 2px 6px rgba(79,70,229,0.07), 0 14px 32px rgba(79,70,229,0.12);
+
+    --blue:    #6366f1;
+    --aqua:    #06b6d4;
+    --yellow:  #f59e0b;
+    --green:   #10b981;
+    --violet:  #a855f7;
+    --red:     #ef4444;
+    --magenta: #ec4899;
+    --orange:  #f97316;
+
+    --good:     #059669;
+    --warning:  #f59e0b;
+    --serious:  #f97316;
+    --critical: #dc2626;
+
+    --brand-grad: linear-gradient(160deg, #4f46e5 0%, #7c3aed 55%, #d946ef 130%);
+
+    --radius: 14px;
+    --radius-sm: 9px;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sidebar-w: 230px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page-plane:     #0a0a12;
+      --surface-1:      #15151f;
+      --surface-2:      #1b1b28;
+      --text-primary:   #f5f5f7;
+      --text-secondary: #cbd0dc;
+      --text-muted:     #8b8fa3;
+      --gridline:       #272736;
+      --baseline:       #383852;
+      --border:         rgba(129,140,248,0.14);
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.4);
+      --shadow-lift: 0 2px 6px rgba(0,0,0,0.4), 0 14px 32px rgba(0,0,0,0.5);
+
+      --blue:    #818cf8;
+      --aqua:    #22d3ee;
+      --yellow:  #fbbf24;
+      --green:   #34d399;
+      --violet:  #c084fc;
+      --red:     #f87171;
+      --magenta: #f472b6;
+      --orange:  #fb923c;
+
+      --good:     #10b981;
+      --warning:  #fbbf24;
+      --serious:  #fb923c;
+      --critical: #f87171;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--page-plane);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+  }
+
+  /* ---------------- Sidebar ---------------- */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    background: var(--brand-grad);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 6px 20px 6px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+  }
+  .brand .logo {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.94);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .brand .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .brand .brand-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .brand .brand-name { font-weight: 800; font-size: 15.5px; letter-spacing: -0.01em; color: #fff; }
+  .brand .brand-sub { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  nav.nav-list { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: rgba(255,255,255,0.72);
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-item:hover { background: rgba(255,255,255,0.10); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.20); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
+
+  .sidebar-spacer { flex: 1; }
+
+  .sidebar-settings {
+    background: rgba(0,0,0,0.16);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sidebar-settings .conn-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.85); margin-bottom: 2px; }
+  .sidebar-settings label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255,255,255,0.6); font-weight: 700; }
+  .sidebar-settings input {
+    width: 100%;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .sidebar-settings input::placeholder { color: rgba(255,255,255,0.5); }
+  .sidebar-settings input:focus { outline: none; border-color: rgba(255,255,255,0.5); }
+
+  .conn-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .conn-dot.up { background: #4ee14e; box-shadow: 0 0 0 3px rgba(78,225,78,0.25); }
+  .conn-dot.down { background: #ff6b6b; }
+
+  /* ---------------- Main area ---------------- */
+  .content {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .view { padding: 30px 36px; max-width: 1180px; animation: fadein 0.25s ease; }
+  .view[hidden] { display: none; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .view-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+  .view-header h1 { font-size: 22px; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+  .view-header .view-sub { font-size: 13px; color: var(--text-muted); }
+
+  a { color: var(--blue); }
+  input, select, textarea {
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--baseline);
+    background: var(--surface-2);
+    color: var(--text-primary);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 0 0 16px 0;
+    font-weight: 700;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Overview stat tiles */
+  .stat-grid-lg { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent, var(--blue));
+  }
+  .stat-card .stat-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; font-weight: 700; }
+  .stat-card .stat-value { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+  button {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 18px;
+    cursor: pointer;
+    background: var(--blue);
+    color: white;
+    transition: transform 0.1s, filter 0.15s, box-shadow 0.15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+  button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(99,102,241,0.35); }
+  button { background: linear-gradient(135deg, #6366f1, #a855f7); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--baseline);
+    box-shadow: none;
+  }
+  button.secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--blue) 8%, transparent); border-color: var(--blue); color: var(--blue); box-shadow: none; transform: none; }
+  button.small { padding: 6px 12px; font-size: 12px; }
+
+  .form-row { margin-bottom: 13px; }
+  .form-row label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600; }
+  .form-row input, .form-row select, .form-row textarea { width: 100%; }
+  .form-row-checkbox { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .form-row-checkbox input { width: auto; }
+  .form-row-checkbox label { margin: 0; font-weight: 600; color: var(--text-primary); }
+
+  .field-group { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; margin-bottom: 8px; }
+
+  .radio-group { display: flex; gap: 14px; margin-bottom: 10px; }
+  .radio-group label { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; }
+  .radio-group input { width: auto; }
+
+  .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .error-box {
+    background: color-mix(in srgb, var(--critical) 12%, var(--surface-1));
+    border: 1px solid var(--critical);
+    color: var(--critical);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 10px;
+    display: none;
+  }
+  .error-box.show { display: block; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--good); color: white;
+    padding: 11px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 700;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    opacity: 0; transform: translateY(8px) scale(0.98);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  /* JSON live preview panel */
+  .json-preview {
+    background: linear-gradient(165deg, #1a1730, #150f26);
+    color: #e4e1ff;
+    border: 1px solid rgba(168,85,247,0.25);
+    border-radius: var(--radius);
+    padding: 18px;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    box-shadow: var(--shadow-lift);
+    position: sticky;
+    top: 30px;
+    min-height: 200px;
+  }
+  .json-preview .jp-key { color: #a5b4fc; }
+  .json-preview .jp-str { color: #6ee7b7; }
+  .json-preview .jp-num { color: #fbbf24; }
+  .json-preview .jp-label { color: #c4b5fd; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 10px; font-family: var(--font); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    padding: 3px 9px; border-radius: 100px; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .badge.queued     { background: color-mix(in srgb, var(--text-muted) 16%, transparent); color: var(--text-secondary); }
+  .badge.queued::before { background: var(--text-muted); }
+  .badge.scheduled  { background: color-mix(in srgb, var(--violet) 16%, transparent); color: var(--violet); }
+  .badge.scheduled::before { background: var(--violet); }
+  .badge.processing { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--blue); }
+  .badge.processing::before { background: var(--blue); animation: pulse 1.2s infinite; }
+  .badge.completed  { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .badge.completed::before { background: var(--good); }
+  .badge.failed     { background: color-mix(in srgb, var(--critical) 16%, transparent); color: var(--critical); }
+  .badge.failed::before { background: var(--critical); }
+  .badge.cancelled  { background: color-mix(in srgb, var(--text-muted) 16%, transparent); color: var(--text-muted); }
+  .badge.cancelled::before { background: var(--text-muted); }
+  .badge.success    { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .badge.success::before { background: var(--good); }
+  .badge.skipped    { background: color-mix(in srgb, var(--warning) 20%, transparent); color: #92620a; }
+  .badge.skipped::before { background: var(--warning); }
+  @media (prefers-color-scheme: dark) { .badge.skipped { color: var(--warning); } }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .meter-track { height: 7px; border-radius: 100px; background: var(--gridline); overflow: hidden; margin: 10px 0 4px 0; }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--violet)); border-radius: 100px; transition: width 0.4s cubic-bezier(.2,.8,.2,1); }
+  .meter-fill.done { background: var(--good); }
+  .meter-fill.has-failures { background: var(--critical); }
+
+  .action-item {
+    padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    margin-bottom: 10px; cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    background: var(--surface-2);
+  }
+  .action-item:hover { border-color: var(--blue); transform: translateX(2px); }
+  .action-item.selected { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 7%, var(--surface-2)); box-shadow: 0 0 0 1px var(--blue); }
+  .action-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .action-item-title { font-weight: 700; font-size: 13px; }
+  .action-item-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .action-item-meta span { font-variant-numeric: tabular-nums; }
+
+  .empty-state { text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 13px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .stat-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .stat-tile .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px; }
+  .stat-tile .stat-value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat-tile.good .stat-value { color: var(--good); }
+  .stat-tile.critical .stat-value { color: var(--critical); }
+  .stat-tile.warning .stat-value { color: #92620a; }
+  @media (prefers-color-scheme: dark) { .stat-tile.warning .stat-value { color: var(--warning); } }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { text-align: left; color: var(--text-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; border-bottom: 1px solid var(--gridline); }
+  tbody td { padding: 9px 10px; border-bottom: 1px solid var(--gridline); vertical-align: top; }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: color-mix(in srgb, var(--blue) 4%, transparent); }
+  tbody tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11.5px; color: var(--text-secondary); }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar select { width: auto; }
+  .spacer { flex: 1; }
+
+  .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  .detail-header .title { font-size: 15px; font-weight: 700; }
+  .detail-header .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+
+  details.advanced { margin-top: 4px; margin-bottom: 12px; }
+  details.advanced summary { cursor: pointer; font-size: 12px; color: var(--blue); font-weight: 600; }
+  details.advanced textarea { margin-top: 8px; font-family: ui-monospace, monospace; font-size: 12px; min-height: 60px; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--baseline); border-radius: 10px; border: 2px solid var(--page-plane); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <span class="logo"><img src="assets/shipmnts-logo.png" alt="Shipmnts logo" /></span>
+    <span class="brand-text">
+      <span class="brand-name">Shipmnts</span>
+      <span class="brand-sub">Bulk Action Platform</span>
+    </span>
+  </div>
+  <nav class="nav-list">
+    <div class="nav-item active" data-view="overview"><span class="nav-icon">&#9678;</span> Overview</div>
+    <div class="nav-item" data-view="create"><span class="nav-icon">&#10133;</span> Create Action</div>
+    <div class="nav-item" data-view="actions"><span class="nav-icon">&#128203;</span> Bulk Actions</div>
+    <div class="nav-item" data-view="contacts"><span class="nav-icon">&#128100;</span> Contacts</div>
+  </nav>
+  <div class="sidebar-spacer"></div>
+  <div class="sidebar-settings">
+    <div class="conn-row"><span id="connDot" class="conn-dot"></span><span id="connLabel">checking…</span></div>
+    <label for="baseUrl">API base URL</label>
+    <input id="baseUrl" value="http://localhost:4000/api" />
+    <label for="accountId">Account ID</label>
+    <input id="accountId" value="acc_demo" />
+  </div>
+</aside>
+
+<div class="content">
+
+  <!-- ================= Overview ================= -->
+  <section class="view" id="view-overview">
+    <div class="view-header">
+      <div><h1>Overview</h1><div class="view-sub">Live snapshot of this account's bulk-action activity</div></div>
+      <button class="secondary small" id="overviewRefreshBtn">Refresh</button>
+    </div>
+
+    <div class="stat-grid-lg">
+      <div class="stat-card" style="--accent:var(--blue)"><div class="stat-label">Total Actions</div><div class="stat-value" id="ovTotalActions">—</div></div>
+      <div class="stat-card" style="--accent:var(--good)"><div class="stat-label">Completed</div><div class="stat-value" id="ovCompleted">—</div></div>
+      <div class="stat-card" style="--accent:var(--violet)"><div class="stat-label">In Progress</div><div class="stat-value" id="ovInProgress">—</div></div>
+      <div class="stat-card" style="--accent:var(--aqua)"><div class="stat-label">Contacts</div><div class="stat-value" id="ovContacts">—</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Bulk Actions</h2>
+      <div id="overviewList"></div>
+    </div>
+  </section>
+
+  <!-- ================= Create ================= -->
+  <section class="view" id="view-create" hidden>
+    <div class="view-header">
+      <div><h1>Create Bulk Action</h1><div class="view-sub">Build a request against the live API — the payload updates as you go</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <form id="createForm">
+          <div class="form-row">
+            <label>Entity Type</label>
+            <select id="entityType"><option value="Contact">Contact</option></select>
+            <div class="hint">New entities plug into the action registry — no UI changes needed.</div>
+          </div>
+          <div class="form-row">
+            <label>Action Type</label>
+            <select id="actionType"><option value="update">update</option></select>
+          </div>
+
+          <div class="form-row">
+            <label>Target entities</label>
+            <div class="radio-group">
+              <label><input type="radio" name="targetMode" value="filter" checked /> By status filter</label>
+              <label><input type="radio" name="targetMode" value="ids" /> Specific IDs</label>
+            </div>
+            <div id="filterModeFields">
+              <select id="filterStatus">
+                <option value="">— any status —</option>
+                <option value="lead">status = lead</option>
+                <option value="customer">status = customer</option>
+                <option value="inactive">status = inactive</option>
+              </select>
+            </div>
+            <div id="idsModeFields" style="display:none;">
+              <textarea id="idsInput" rows="3" placeholder="One contact _id per line"></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>Fields to update</label>
+            <div class="field-group">
+              <input type="checkbox" class="uf-toggle" data-field="status" />
+              <select class="uf-value" data-field="status" disabled>
+                <option value="lead">lead</option><option value="customer">customer</option><option value="inactive">inactive</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <input type="checkbox" class="uf-toggle" data-field="name" />
+              <input class="uf-value" data-field="name" type="text" placeholder="New name" disabled />
+            </div>
+            <div class="field-group">
+              <input type="checkbox" class="uf-toggle" data-field="email" />
+              <input class="uf-value" data-field="email" type="text" placeholder="New email" disabled />
+            </div>
+            <div class="field-group">
+              <input type="checkbox" class="uf-toggle" data-field="age" />
+              <input class="uf-value" data-field="age" type="number" placeholder="New age" disabled />
+            </div>
+          </div>
+
+          <div class="form-row-checkbox">
+            <input type="checkbox" id="scheduleToggle" />
+            <label for="scheduleToggle">Schedule for later</label>
+          </div>
+          <div class="form-row" id="scheduleFields" style="display:none;">
+            <input type="datetime-local" id="scheduleAt" />
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced: raw JSON override</summary>
+            <div class="hint">If filled in, this replaces the builder above for filter/updateFields.</div>
+            <textarea id="rawFilter" placeholder='filter override, e.g. {"status":"lead"}'></textarea>
+            <textarea id="rawUpdateFields" placeholder='updateFields override, e.g. {"status":"customer"}'></textarea>
+          </details>
+
+          <button type="submit" id="submitBtn">Create Bulk Action</button>
+          <div class="error-box" id="formError"></div>
+        </form>
+      </div>
+
+      <div class="json-preview">
+        <div class="jp-label">Live request preview</div>
+        <div id="jsonPreview">{}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Actions ================= -->
+  <section class="view" id="view-actions" hidden>
+    <div class="view-header">
+      <div><h1>Bulk Actions</h1><div class="view-sub">All actions for this account, auto-refreshing every 2s</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>All Actions</h2>
+        <div class="toolbar">
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="queued">Queued</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="processing">Processing</option>
+            <option value="completed">Completed</option>
+            <option value="failed">Failed</option>
+          </select>
+          <div class="spacer"></div>
+          <button class="secondary small" id="refreshActionsBtn">Refresh</button>
+        </div>
+        <div id="actionsList"></div>
+      </div>
+
+      <div class="card" id="detailCard" style="display:none;">
+        <div class="detail-header">
+          <div><div class="title" id="detailTitle">—</div><div class="subtitle" id="detailSubtitle">—</div></div>
+          <div id="detailBadge"></div>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="toolbar">
+          <strong style="font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.03em;">Logs</strong>
+          <select id="logStatusFilter">
+            <option value="">All</option><option value="success">Success</option><option value="failed">Failed</option><option value="skipped">Skipped</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Status</th><th>Entity</th><th>Identifier</th><th>Message</th></tr></thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+        <div class="pager">
+          <span id="logsPagerLabel"></span>
+          <button class="secondary small" id="logsPrevBtn">&larr; Prev</button>
+          <button class="secondary small" id="logsNextBtn">Next &rarr;</button>
+        </div>
+      </div>
+      <div class="card empty-state" id="detailEmpty">Select a bulk action from the list to see its stats and logs.</div>
+    </div>
+  </section>
+
+  <!-- ================= Contacts ================= -->
+  <section class="view" id="view-contacts" hidden>
+    <div class="view-header">
+      <div><h1>Contacts</h1><div class="view-sub">Seeded CRM contacts for this account</div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <select id="contactStatusFilter">
+          <option value="">All statuses</option><option value="lead">lead</option><option value="customer">customer</option><option value="inactive">inactive</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="secondary small" id="refreshContactsBtn">Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Age</th><th>Status</th><th>Updated</th></tr></thead>
+        <tbody id="contactsBody"></tbody>
+      </table>
+      <div class="pager">
+        <span id="contactsPagerLabel"></span>
+        <button class="secondary small" id="contactsPrevBtn">&larr; Prev</button>
+        <button class="secondary small" id="contactsNextBtn">Next &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { selectedActionId: null, logsPage: 1, contactsPage: 1, pollTimer: null, currentView: 'overview' };
+
+  function baseUrl() { return $('baseUrl').value.replace(/\/+$/, ''); }
+  function accountId() { return $('accountId').value.trim(); }
+
+  async function api(path, opts) {
+    const res = await fetch(baseUrl() + path, opts);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || ('HTTP ' + res.status));
+    return body;
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleTimeString() + ' · ' + d.toLocaleDateString();
+  }
+
+  function statusBadge(status) { return `<span class="badge ${status}">${status}</span>`; }
+
+  // ---------------- Navigation ----------------
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => switchView(item.dataset.view));
+  });
+
+  function switchView(viewName) {
+    state.currentView = viewName;
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.view === viewName));
+    document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== `view-${viewName}`);
+    if (viewName === 'overview') refreshOverview();
+    if (viewName === 'actions') refreshActions();
+    if (viewName === 'contacts') refreshContacts();
+  }
+
+  // ---------------- Connection check ----------------
+  async function checkConnection() {
+    try {
+      await api('/health');
+      $('connDot').className = 'conn-dot up';
+      $('connLabel').textContent = 'Connected';
+    } catch (e) {
+      $('connDot').className = 'conn-dot down';
+      $('connLabel').textContent = 'Unreachable';
+    }
+  }
+
+  // ---------------- Overview ----------------
+  async function refreshOverview() {
+    try {
+      const [actionsRes, contactsRes] = await Promise.all([
+        api('/bulk-actions?' + new URLSearchParams({ accountId: accountId(), limit: '50' })),
+        api('/contacts?' + new URLSearchParams({ accountId: accountId(), limit: '1' })),
+      ]);
+      const actions = actionsRes.data;
+      $('ovTotalActions').textContent = actionsRes.total;
+      $('ovCompleted').textContent = actions.filter(a => a.status === 'completed').length;
+      $('ovInProgress').textContent = actions.filter(a => a.status === 'processing' || a.status === 'queued' || a.status === 'scheduled').length;
+      $('ovContacts').textContent = contactsRes.total;
+
+      const recent = actions.slice(0, 5);
+      $('overviewList').innerHTML = recent.length ? recent.map(a => actionItemHtml(a, false)).join('') :
+        `<div class="empty-state">No bulk actions yet — create one to get started.</div>`;
+    } catch (e) {
+      $('overviewList').innerHTML = `<div class="empty-state">Could not load overview: ${e.message}</div>`;
+    }
+  }
+  $('overviewRefreshBtn').addEventListener('click', refreshOverview);
+
+  // ---------------- Create form ----------------
+  document.querySelectorAll('input[name="targetMode"]').forEach(r => {
+    r.addEventListener('change', () => {
+      const mode = document.querySelector('input[name="targetMode"]:checked').value;
+      $('filterModeFields').style.display = mode === 'filter' ? '' : 'none';
+      $('idsModeFields').style.display = mode === 'ids' ? '' : 'none';
+      updateJsonPreview();
+    });
+  });
+  document.querySelectorAll('.uf-toggle').forEach(cb => {
+    cb.addEventListener('change', () => {
+      document.querySelector(`.uf-value[data-field="${cb.dataset.field}"]`).disabled = !cb.checked;
+      updateJsonPreview();
+    });
+  });
+  $('scheduleToggle').addEventListener('change', (e) => {
+    $('scheduleFields').style.display = e.target.checked ? '' : 'none';
+    updateJsonPreview();
+  });
+  ['filterStatus','idsInput','rawFilter','rawUpdateFields','scheduleAt','entityType','actionType','accountId'].forEach(id => {
+    $(id).addEventListener('input', updateJsonPreview);
+    $(id).addEventListener('change', updateJsonPreview);
+  });
+  document.querySelectorAll('.uf-value').forEach(el => el.addEventListener('input', updateJsonPreview));
+
+  function syntaxHighlight(obj) {
+    let json = JSON.stringify(obj, null, 2);
+    json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    json = json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
+      (match) => {
+        let cls = 'jp-num';
+        if (/^"/.test(match)) cls = /:$/.test(match) ? 'jp-key' : 'jp-str';
+        return `<span class="${cls}">${match}</span>`;
+      });
+    return json;
+  }
+
+  function buildPayload() {
+    const payload = { accountId: accountId(), entityType: $('entityType').value, actionType: $('actionType').value };
+    const rawFilter = $('rawFilter').value.trim();
+    const rawUpdateFields = $('rawUpdateFields').value.trim();
+    const mode = document.querySelector('input[name="targetMode"]:checked').value;
+
+    if (rawFilter) { try { payload.filter = JSON.parse(rawFilter); } catch { payload.filter = '⟨invalid JSON⟩'; } }
+    else if (mode === 'ids') { payload.ids = $('idsInput').value.split('\n').map(s => s.trim()).filter(Boolean); }
+    else { const sv = $('filterStatus').value; payload.filter = sv ? { status: sv } : {}; }
+
+    if (rawUpdateFields) { try { payload.updateFields = JSON.parse(rawUpdateFields); } catch { payload.updateFields = '⟨invalid JSON⟩'; } }
+    else {
+      const updateFields = {};
+      document.querySelectorAll('.uf-toggle:checked').forEach(cb => {
+        const field = cb.dataset.field;
+        const valueEl = document.querySelector(`.uf-value[data-field="${field}"]`);
+        updateFields[field] = field === 'age' ? Number(valueEl.value) : valueEl.value;
+      });
+      payload.updateFields = updateFields;
+    }
+
+    if ($('scheduleToggle').checked && $('scheduleAt').value) {
+      payload.scheduledAt = new Date($('scheduleAt').value).toISOString();
+    }
+    return payload;
+  }
+
+  function updateJsonPreview() {
+    $('jsonPreview').innerHTML = syntaxHighlight(buildPayload());
+  }
+
+  $('createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('formError').classList.remove('show');
+    $('submitBtn').disabled = true;
+    try {
+      const payload = buildPayload();
+      if (Object.keys(payload.updateFields || {}).length === 0) throw new Error('Select at least one field to update');
+      const result = await api('/bulk-actions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      showToast('Bulk action created — ' + result.data._id);
+      state.selectedActionId = result.data._id;
+      switchView('actions');
+      await refreshActions();
+      await refreshDetail();
+    } catch (err) {
+      $('formError').textContent = err.message;
+      $('formError').classList.add('show');
+    } finally {
+      $('submitBtn').disabled = false;
+    }
+  });
+
+  // ---------------- Actions list ----------------
+  function actionItemHtml(a, clickable = true) {
+    const pct = a.totalEntities > 0 ? Math.round((a.processedCount / a.totalEntities) * 100) : (a.status === 'completed' ? 100 : 0);
+    const fillClass = a.failureCount > 0 ? 'has-failures' : (a.status === 'completed' ? 'done' : '');
+    const selected = clickable && a._id === state.selectedActionId ? 'selected' : '';
+    return `
+      <div class="action-item ${selected}" data-id="${a._id}">
+        <div class="action-item-top">
+          <span class="action-item-title">${a.entityType} · ${a.actionType}</span>
+          ${statusBadge(a.status)}
+        </div>
+        <div class="meter-track"><div class="meter-fill ${fillClass}" style="width:${pct}%"></div></div>
+        <div class="action-item-meta">
+          <span>${a.processedCount}/${a.totalEntities} processed</span>
+          <span>&#10003; ${a.successCount}</span>
+          <span>&#10007; ${a.failureCount}</span>
+          <span>&#8722; ${a.skippedCount} skipped</span>
+        </div>
+      </div>`;
+  }
+
+  async function refreshActions() {
+    try {
+      const status = $('statusFilter').value;
+      const qs = new URLSearchParams({ accountId: accountId(), limit: '20' });
+      if (status) qs.set('status', status);
+      const result = await api('/bulk-actions?' + qs.toString());
+      renderActions(result.data);
+    } catch (e) {
+      $('actionsList').innerHTML = `<div class="empty-state">Could not load actions: ${e.message}</div>`;
+    }
+  }
+
+  function renderActions(actions) {
+    const el = $('actionsList');
+    if (!actions.length) { el.innerHTML = `<div class="empty-state">No bulk actions yet — create one first.</div>`; return; }
+    el.innerHTML = actions.map(a => actionItemHtml(a, true)).join('');
+    el.querySelectorAll('.action-item').forEach(item => {
+      item.addEventListener('click', () => {
+        state.selectedActionId = item.dataset.id;
+        state.logsPage = 1;
+        el.querySelectorAll('.action-item').forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+        $('detailCard').style.display = '';
+        $('detailEmpty').style.display = 'none';
+        refreshDetail();
+      });
+    });
+  }
+
+  // ---------------- Detail panel ----------------
+  async function refreshDetail() {
+    if (!state.selectedActionId) return;
+    $('detailCard').style.display = '';
+    $('detailEmpty').style.display = 'none';
+    try {
+      const [actionRes, statsRes, logsRes] = await Promise.all([
+        api(`/bulk-actions/${state.selectedActionId}`),
+        api(`/bulk-actions/${state.selectedActionId}/stats`),
+        api(`/bulk-actions/${state.selectedActionId}/logs?` + new URLSearchParams({ page: state.logsPage, limit: 10, status: $('logStatusFilter').value })),
+      ]);
+      renderDetail(actionRes.data, statsRes.data, logsRes);
+    } catch (e) {
+      showToast('Failed to load detail: ' + e.message);
+    }
+  }
+
+  function renderDetail(action, stats, logsResult) {
+    $('detailTitle').textContent = `${action.entityType} · ${action.actionType}`;
+    $('detailSubtitle').textContent = `${action._id} · Created ${fmtTime(action.createdAt)}` + (action.scheduledAt ? ` · Scheduled ${fmtTime(action.scheduledAt)}` : '');
+    $('detailBadge').innerHTML = statusBadge(action.status);
+    $('statGrid').innerHTML = `
+      <div class="stat-tile"><div class="stat-label">Total</div><div class="stat-value">${stats.totalEntities}</div></div>
+      <div class="stat-tile"><div class="stat-label">Processed</div><div class="stat-value">${stats.processedCount}</div></div>
+      <div class="stat-tile good"><div class="stat-label">Success</div><div class="stat-value">${stats.successCount}</div></div>
+      <div class="stat-tile critical"><div class="stat-label">Failed</div><div class="stat-value">${stats.failureCount}</div></div>
+      <div class="stat-tile warning"><div class="stat-label">Skipped</div><div class="stat-value">${stats.skippedCount}</div></div>
+      <div class="stat-tile"><div class="stat-label">Progress</div><div class="stat-value">${stats.progressPercent}%</div></div>`;
+    const logs = logsResult.data;
+    $('logsBody').innerHTML = logs.length ? logs.map(l => `
+      <tr><td>${statusBadge(l.status)}</td><td class="mono">${l.entityId || '—'}</td><td class="mono">${l.identifier || '—'}</td><td>${l.message || '—'}</td></tr>
+    `).join('') : `<tr><td colspan="4" class="empty-state">No logs for this filter.</td></tr>`;
+    const totalPages = Math.max(1, Math.ceil(logsResult.total / logsResult.limit));
+    $('logsPagerLabel').textContent = `Page ${logsResult.page} of ${totalPages} (${logsResult.total} total)`;
+    $('logsPrevBtn').disabled = logsResult.page <= 1;
+    $('logsNextBtn').disabled = logsResult.page >= totalPages;
+  }
+
+  $('logStatusFilter').addEventListener('change', () => { state.logsPage = 1; refreshDetail(); });
+  $('logsPrevBtn').addEventListener('click', () => { if (state.logsPage > 1) { state.logsPage--; refreshDetail(); } });
+  $('logsNextBtn').addEventListener('click', () => { state.logsPage++; refreshDetail(); });
+
+  // ---------------- Contacts ----------------
+  async function refreshContacts() {
+    try {
+      const qs = new URLSearchParams({ accountId: accountId(), page: state.contactsPage, limit: 10 });
+      const status = $('contactStatusFilter').value;
+      if (status) qs.set('status', status);
+      const result = await api('/contacts?' + qs.toString());
+      renderContacts(result);
+    } catch (e) {
+      $('contactsBody').innerHTML = `<tr><td colspan="5" class="empty-state">Could not load contacts: ${e.message}</td></tr>`;
+    }
+  }
+
+  function renderContacts(result) {
+    const contacts = result.data;
+    $('contactsBody').innerHTML = contacts.length ? contacts.map(c => `
+      <tr>
+        <td>${c.name}</td><td class="mono">${c.email}</td><td>${c.age ?? '—'}</td>
+        <td><span class="badge ${c.status === 'customer' ? 'completed' : c.status === 'inactive' ? 'cancelled' : 'queued'}">${c.status}</span></td>
+        <td>${fmtTime(c.updatedAt)}</td>
+      </tr>`).join('') : `<tr><td colspan="5" class="empty-state">No contacts found — try running the seed script.</td></tr>`;
+    const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
+    $('contactsPagerLabel').textContent = `Page ${result.page} of ${totalPages} (${result.total} total)`;
+    $('contactsPrevBtn').disabled = result.page <= 1;
+    $('contactsNextBtn').disabled = result.page >= totalPages;
+  }
+
+  $('contactStatusFilter').addEventListener('change', () => { state.contactsPage = 1; refreshContacts(); });
+  $('contactsPrevBtn').addEventListener('click', () => { if (state.contactsPage > 1) { state.contactsPage--; refreshContacts(); } });
+  $('contactsNextBtn').addEventListener('click', () => { state.contactsPage++; refreshContacts(); });
+  $('refreshContactsBtn').addEventListener('click', refreshContacts);
+  $('refreshActionsBtn').addEventListener('click', refreshActions);
+  $('statusFilter').addEventListener('change', refreshActions);
+  $('baseUrl').addEventListener('change', () => { checkConnection(); refreshOverview(); refreshActions(); refreshContacts(); });
+  $('accountId').addEventListener('change', () => { refreshOverview(); refreshActions(); refreshContacts(); });
+
+  // ---------------- Polling ----------------
+  function startPolling() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    state.pollTimer = setInterval(() => {
+      checkConnection();
+      if (state.currentView === 'overview') refreshOverview();
+      if (state.currentView === 'actions') { refreshActions(); if (state.selectedActionId) refreshDetail(); }
+    }, 2000);
+  }
+
+  // ---------------- Init ----------------
+  checkConnection();
+  refreshOverview();
+  updateJsonPreview();
+  startPolling();
+})();
+</script>
+
+</body>
+</html>

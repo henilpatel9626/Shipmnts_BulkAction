@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bulk-actions"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "accountId": "{{accountId}}",
+      "entityType": "Contact",
+      "actionType": "update",
+      "ids": ["REPLACE_WITH_CONTACT_ID_1", "REPLACE_WITH_CONTACT_ID_2"],
+      "updateFields": { "status": "inactive" }
+    }
+order: 2000

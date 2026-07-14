@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: d53c54e8-279f-4106-80f1-51f80c96fcb9
+
+localResources:
+  collections:
+    - ../Bulk-Action-Platform.postman_collection.json
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Bulk Action Platform: 922632f7-fd49-43e0-b1e0-ca7b6ef397cd

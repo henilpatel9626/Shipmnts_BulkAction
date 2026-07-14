@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bulk-actions"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "accountId": "{{accountId}}",
+      "entityType": "Contact",
+      "actionType": "update",
+      "filter": { "status": "customer" },
+      "updateFields": { "status": "lead" },
+      "scheduledAt": "2026-11-22T23:15:00.000Z"
+    }
+order: 3000

@@ -1,0 +1,21 @@
+name,email,age,status
+Alice Johnson,alice.johnson@example.com,29,lead
+Bob Smith,bob.smith@example.com,34,lead
+Carla Diaz,carla.diaz@example.com,41,customer
+David Lee,david.lee@example.com,26,lead
+Emma Watson,emma.watson@example.com,38,customer
+Frank Miller,frank.miller@example.com,52,inactive
+Grace Kim,grace.kim@example.com,31,lead
+Henry Ford,henry.ford@example.com,45,customer
+Isabella Cruz,isabella.cruz@example.com,23,lead
+Jack Ryan,jack.ryan@example.com,37,customer
+Karen White,karen.white@example.com,29,lead
+Liam Brown,liam.brown@example.com,33,lead
+Mia Torres,mia.torres@example.com,27,inactive
+Noah Wilson,noah.wilson@example.com,40,customer
+Olivia Davis,olivia.davis@example.com,22,lead
+Alice Johnson,alice.johnson@example.com,29,lead
+Bob Smith,bob.smith@example.com,34,lead
+Peter Parker,peter.parker@example.com,24,lead
+Quinn Adams,quinn.adams@example.com,36,customer
+Rachel Green,rachel.green@example.com,30,lead
